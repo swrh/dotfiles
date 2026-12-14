@@ -34,6 +34,39 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M vicmd '^G' edit-command-line
 
+# ^Xd to insert file(s) from ~/Downloads sorted by creation time
+_insert-download-file() {
+	local downloads_dir="$HOME/Downloads"
+	local -a selected
+	local line
+
+	if command -v fzf >/dev/null; then
+		while IFS= read -r line; do
+			selected+=("$downloads_dir/$line")
+		done < <(
+			command ls -1tU "$downloads_dir" 2>/dev/null |
+				fzf --multi --layout=reverse --height=40% \
+					--prompt="Downloads> " \
+					--preview="ls -lh -- ${(q)downloads_dir}/{} && file -b -- ${(q)downloads_dir}/{}"
+		)
+	elif command -v tv >/dev/null; then
+		while IFS= read -r line; do
+			selected+=("$downloads_dir/$line")
+		done < <(command ls -1tU "$downloads_dir" 2>/dev/null | tv)
+	else
+		zle -M "fzf or tv not found"
+		return 1
+	fi
+
+	if (( ${#selected} )); then
+		LBUFFER+="${(j: :)${(@q)selected}} "
+	fi
+	zle reset-prompt
+}
+zle -N _insert-download-file
+bindkey -M viins '^Xd' _insert-download-file
+bindkey -M vicmd '^Xd' _insert-download-file
+
 # Fix ESC lag in zsh (reduce key sequence timeout to 10ms)
 KEYTIMEOUT=1
 
