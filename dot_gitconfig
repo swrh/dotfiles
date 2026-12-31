@@ -42,7 +42,7 @@
 	ci = commit
 	cl = clean -fdx -e .svn -e .hg
 	co = checkout
-	lg = log --date=relative --pretty='tformat:%>|(20)%C(auto)%h %C(auto,cyan)%>(13,trunc)%ad %C(auto,blue)%<(13,trunc)%aL %C(reset)%s%C(auto)%d' --graph
+	lg = log --date=relative --pretty='tformat:%>|(20)%C(auto)%h %C(reset)%G? %C(auto,cyan)%>(13,trunc)%ad %C(auto,blue)%<(13,trunc)%aL %C(reset)%s%C(auto)%d' --graph
 	st = status --short --branch
 	wc = log --raw --no-merges # whatchanged
 
